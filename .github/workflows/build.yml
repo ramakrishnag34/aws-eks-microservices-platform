@@ -1,0 +1,32 @@
+name: Build and scan services
+
+on:
+  pull_request:
+    paths: ["app/**"]
+  push:
+    branches: ["main"]
+    paths: ["app/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [catalog, orders]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build container
+        run: docker build -t ${{ matrix.service }}:${{ github.sha }} app/${{ matrix.service }}
+      - name: Scan image with Trivy
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ matrix.service }}:${{ github.sha }}
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: CRITICAL,HIGH
