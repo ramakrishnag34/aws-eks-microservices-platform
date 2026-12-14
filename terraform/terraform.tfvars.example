@@ -1,0 +1,7 @@
+aws_region          = "ap-south-1"
+project_name        = "eks-microservices"
+kubernetes_version  = "1.31"
+desired_capacity    = 2
+min_capacity        = 1
+max_capacity        = 3
+node_instance_types = ["t3.medium"]
